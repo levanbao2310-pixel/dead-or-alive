@@ -13,6 +13,9 @@ export default class RoomScene extends Phaser.Scene {
     this.playerCount = [2, 3, 4].includes(q) ? q : 4;
     this.cameraCtl = new CameraController(this);
     this.drawRoom();
+    // Giữ phòng ở giữa khi khung hình nở theo kích thước màn hình
+    const center = () => this.cameras.main.centerOn(240, 135);
+    this.scale.on('resize', center); this.events.once('shutdown', () => this.scale.off('resize', center)); center();
     this.actors = occupied(this.playerCount).map((k, i) => new Character(this, SEATS[k], i));
     this.gm = new GameMaster(this);
     this.cauldrons = [...Object.values(SEATS).map((s) => new Cauldron(this, s.x, s.y - (s.y > 100 ? 72 : 58))),
@@ -41,10 +44,10 @@ export default class RoomScene extends Phaser.Scene {
   }
   drawRoom() {
     const g = this.add.graphics();
-    g.fillStyle(0x12161a).fillRect(0, 0, 480, 180);
-    for (let y = 0; y < 180; y += 18)
-      for (let x = (y / 18) % 2 ? -20 : 0; x < 480; x += 40) g.fillStyle(0x192025).fillRect(x + 1, y + 1, 38, 16);
-    g.fillStyle(0x0b0c0e).fillRect(0, 180, 480, 90);
+    g.fillStyle(0x12161a).fillRect(-720, -600, 1920, 780);
+    for (let y = -594; y < 180; y += 18)
+      for (let x = -720 + ((y / 18) % 2 ? -20 : 0); x < 1200; x += 40) g.fillStyle(0x192025).fillRect(x + 1, y + 1, 38, 16);
+    g.fillStyle(0x0b0c0e).fillRect(-720, 180, 1920, 700);
     for (const s of Object.values(SEATS)) { // ghế (luôn đủ, kể cả ghế trống)
       g.fillStyle(0x2b2421).fillRect(s.x - 35, s.y - 4, 70, 70);
       g.fillStyle(0x473a32).fillRect(s.x - 39, s.y - 8, 8, 76).fillRect(s.x + 31, s.y - 8, 8, 76);
