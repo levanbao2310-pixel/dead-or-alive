@@ -1,0 +1,40 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dead or Alive: King of Diamonds</title>
+<style>html,body{margin:0;height:100%;background:#1d242a}#game{width:100%;height:100%}canvas{image-rendering:pixelated}#top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;background:#07080acc}
+body{color:#e8e2d2;font:14px 'Courier New',monospace}#timer{font-size:32px;font-weight:bold}.low,.bad{color:#ff6a5a}
+#scores{position:fixed;left:8px;top:58px;margin:0;padding:6px 8px;list-style:none;background:#07080acc}#scores li{display:grid;grid-template-columns:110px 28px;column-gap:6px}#scores small{color:#9aa}.out{opacity:.45}
+#pick{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);text-align:center;background:#07080ae6;padding:6px 10px;width:230px}#pick p{margin:4px 0 0}#num{width:44px;font:20px monospace;margin:0 6px;text-align:center}
+button{font:inherit;padding:6px 10px;background:#8d1f24;color:#fff;border:0;cursor:pointer}button:disabled{opacity:.4}
+#history{position:fixed;right:8px;top:58px;width:260px;max-height:50vh;overflow:auto;background:#07080af2;padding:8px}#history ol{margin:0;padding-left:18px;list-style:none}
+#result{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#0e1013f5;border:1px solid #7a5638;padding:12px 16px;width:min(460px,90vw);max-height:80vh;overflow:auto}
+table{width:100%;border-collapse:collapse;margin-bottom:10px}td,th{text-align:left;padding:3px 4px}.win{color:#ffc548}[hidden]{display:none}
+#scores{position:static;display:flex;gap:10px;background:none;padding:0;font-size:12px}#scores li{display:block;text-align:center}#scores small{display:block}
+#pick{width:min(270px,44vw);background:#0c1a16;color:#7dffb0;border:8px solid #50565e;border-radius:6px;bottom:22px;padding:6px 8px}
+#pick::after{content:'';position:absolute;left:35%;right:35%;bottom:-22px;height:14px;background:#33373d}#say{margin:0 0 4px;color:#e8e2d2;font-size:12px}
+#pick{bottom:14px;padding:4px 8px}#pick::after{bottom:-16px;height:8px}#pick label{font-size:12px}#pick button{padding:3px 8px}#num{font-size:16px}#msg{font-size:12px}
+#menu{position:fixed;inset:0;margin:auto;width:min(320px,90vw);height:max-content;background:#0e1013f7;border:1px solid #7a5638;padding:14px;z-index:5}#menu input,#menu select{font:inherit;margin:4px 0;padding:4px;width:100%;box-sizing:border-box}#menu button{margin:4px 4px 0 0}
+#pick{width:min(330px,52vw);padding:8px 10px}#pick label{font-size:15px}#num{font-size:24px;width:58px}#pick button{font-size:16px;padding:6px 12px}#msg,#say{font-size:13px}
+#pick{box-sizing:border-box;width:min(520px,92vw);padding:10px 16px;border-width:10px}#pick label{font-size:20px}#num{font-size:36px;width:90px}#pick button{font-size:20px;padding:10px 18px}#msg,#say{font-size:15px}
+#game{position:fixed;left:0;right:0;top:var(--top,60px);bottom:var(--bot,190px);width:auto;height:auto}#top{flex-wrap:wrap;justify-content:center}#history{top:var(--top,58px)}#result,#history{z-index:3;box-sizing:border-box}
+#cd{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:2;text-shadow:0 2px 6px #000}#cdn{display:block;font-size:72px;color:#ff6a5a}
+@media(max-width:600px),(max-height:600px){body{font-size:12px}#top{gap:4px 8px;padding:4px 6px}#timer{font-size:22px}#top button{padding:4px 6px}#scores{gap:8px;font-size:10px}#result{font-size:11px;padding:8px;width:94vw;max-height:88dvh}td,th{padding:2px}#cdn{font-size:52px}
+#pick{padding:4px 6px;border-width:4px;bottom:max(4px,env(safe-area-inset-bottom))}#pick::after{display:none}#say{display:none}#pick label{font-size:13px}#num{font-size:22px;width:56px;margin:0 4px}#pick button{font-size:14px;padding:6px 10px}#msg{font-size:11px;margin:2px 0 0}#msg:empty{display:none}}
+@media(orientation:portrait) and (max-width:600px){#pick{width:calc(100vw - 8px)}}
+@media(orientation:landscape) and (max-height:600px){#pick{left:auto;transform:none;right:max(4px,env(safe-area-inset-right));width:170px}#pick label{display:block}}
+#game{top:0;bottom:0}#top{background:none;justify-content:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) 8px 6px}
+#top>span{display:contents}#top br{display:none}
+#round,#count,#timer,#target,#scores li{background:#0e1013e6;border:1px solid #7a5638;border-radius:6px;padding:6px 14px;font-size:18px;font-weight:bold;line-height:1.3}
+#timer{font-size:28px;min-width:2ch;text-align:center}#target{color:#ffc548;border-color:#ffc548}#round:empty,#count:empty,#timer:empty,#target:empty{display:none}
+#scores li{font-size:12px;padding:3px 8px}#scores{gap:6px;margin:0}
+#pick{left:50%;right:auto;transform:translateX(-50%);width:min(380px,92vw);padding:6px 10px;border-width:6px;bottom:max(8px,env(safe-area-inset-bottom));z-index:2}#pick::after{display:none}
+#num{font-size:30px;width:74px}#pick button{font-size:17px;padding:8px 14px}#pick label{font-size:16px}#say{margin:0 0 4px}#msg{margin:2px 0 0}#msg:empty{display:none}
+@media(max-width:600px),(max-height:600px){#top{gap:4px;padding-top:max(3px,env(safe-area-inset-top))}#round,#count,#timer,#target{font-size:12px;padding:3px 8px}#timer{font-size:18px}#scores li{font-size:9px;padding:1px 5px}#top button{font-size:10px}
+#pick{width:min(280px,94vw);padding:3px 6px;border-width:4px}#num{font-size:20px;width:52px}#pick button{font-size:13px;padding:5px 9px}#pick label{display:inline;font-size:12px}}
+
+<div id="game"></div><div id="cd" hidden>Tất cả đã chọn<b id="cdn"></b></div>
+<header id="top"><span><b id="round"></b><br><span id="count"></span></span><b id="timer"></b><span id="target"></span><ul id="scores"></ul><button id="toggle">Lịch sử</button><button id="full">Toàn màn hình</button><button id="fx">Hiệu ứng: Bật</button><button id="quit">Thoát</button></header>
+<aside id="history" hidden><ol id="log"></ol></aside><section id="menu" hidden></section><section id="pick"></section><section id="result" hidden></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.80.1/phaser.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="src/main.js"></script></html>
