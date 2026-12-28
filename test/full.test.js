@@ -22,7 +22,7 @@ for (const n of [2, 3, 4]) test(`phòng ${n} người chơi đến hết: đồn
     const before = room.table;
     hs.forEach((h, i) => { if (before[i].alive) { assert.equal(m.submit(h, 10 + i), true); assert.equal(m.submit(h, 60), false); }
       else assert.equal(m.submit(h, 5), false); });
-    mock.timers.tick(34999); assert.equal(room.phase, 'choosing'); mock.timers.tick(1);
+    mock.timers.tick(2999); assert.equal(room.phase, 'choosing'); mock.timers.tick(1);
     cs.forEach((c) => assert.deepEqual(c.log.result, cs[0].log.result));
     room.table.forEach((p) => assert.equal(p.alive, p.score > -7));
     mock.timers.tick(12000);
@@ -33,7 +33,7 @@ for (const n of [2, 3, 4]) test(`phòng ${n} người chơi đến hết: đồn
 test('reconnect giữ điểm và lựa chọn; rời trận thì xử thua', () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   const { m, cs, hs, room } = setup(3);
-  m.submit(hs[0], 1); m.submit(hs[1], 30); m.submit(hs[2], 60); mock.timers.tick(35000); mock.timers.tick(12000);
+  m.submit(hs[0], 1); m.submit(hs[1], 30); m.submit(hs[2], 60); mock.timers.tick(3000); mock.timers.tick(12000);
   m.submit(hs[1], 22); m.disconnect(hs[1]);
   const c = client(); m.resume(room.code, cs[1].log.joined.token, c.send);
   assert.equal(c.log.round.mine, 22); assert.equal(c.log.round.players[1].score, 1);

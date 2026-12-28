@@ -14,13 +14,15 @@ export default class GameUI {
   say(text) { $('say').textContent = `Quản trò: ${text}`; }
   clear() { $('log').innerHTML = ''; $('result').hidden = true; }
   exit(newMatch) {
-    this.selection.lock('Đã thoát.');
+    $('cd').hidden = true; this.selection.lock('Đã thoát.');
     $('result').innerHTML = '<h2>Bạn đã thoát trò chơi</h2><button id="again">Ván mới</button>';
     $('result').hidden = false; $('again').onclick = newMatch;
   }
   round(n, count) {
-    this.selection.reset(); this.say(`Vòng ${n} bắt đầu. Hãy chọn số.`); $('round').textContent = `Vòng ${n}`; $('count').textContent = `${count} người chơi`; $('target').textContent = 'Mục tiêu: trung bình × 0.8'; }
-  timer(sec) { $('timer').textContent = sec; $('timer').classList.toggle('low', sec <= 10); }
+    this.hurried = false; $('cd').hidden = true; this.selection.reset(); this.say(`Vòng ${n} bắt đầu. Hãy chọn số.`); $('round').textContent = `Vòng ${n}`; $('count').textContent = `${count} người chơi`; $('target').textContent = 'Mục tiêu: trung bình × 0.8'; }
+  timer(sec) { $('timer').textContent = sec; $('timer').classList.toggle('low', sec <= 10);
+    $('cd').hidden = !(this.hurried && sec > 0); $('cdn').textContent = sec; }
+  hurry() { this.hurried = true; this.say('Tất cả đã chọn. Công bố sau 3 giây.'); }
   scores(players) {
     $('scores').innerHTML = players.map((p) => `<li class="${p.alive ? '' : 'out'}"><span>${p.name}</span><b>${p.score}</b><small>${status(p)}</small></li>`).join('');
   }

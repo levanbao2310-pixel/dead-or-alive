@@ -17,7 +17,9 @@ export function runMatch(ui, table) {
     ui.round(state.round, state.players.filter((p) => p.alive).length); ui.scores(state.players);
     table.screens({}); ui.timer(rounds.timeLeft(Date.now()));
     loop = setInterval(() => {
-      const now = Date.now(), left = rounds.timeLeft(now);
+      const now = Date.now();
+      if (rounds.hurry(now)) ui.hurry();
+      const left = rounds.timeLeft(now);
       ui.timer(left);
       table.screens(Object.fromEntries(rounds.locked(now).map((id) => [id, '✓'])));
       if (left) return;
@@ -31,7 +33,7 @@ export function runMatch(ui, table) {
         if (run !== gen) return;
         ui.scores(state.players); ui.addHistory(state.round, before, choices, result);
         ui.result(before, choices, result, over, { next, newMatch, exit });
-      }, 3000);
+      }, ui.hurried ? 800 : 3000);
     }, 200);
   };
   ui.onSubmit((v) => rounds.submit(v));

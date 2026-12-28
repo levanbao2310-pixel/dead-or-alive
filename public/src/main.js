@@ -30,6 +30,17 @@ const table = {
 };
 openMenu(new GameUI(), table, runMatch);
 
+// Chừa chỗ cho thanh trên và máy chọn số để không che phòng chơi (xoay ngang: máy nằm ở góc).
+const fit = () => {
+  const root = document.documentElement.style, side = matchMedia('(orientation:landscape) and (max-height:600px)').matches;
+  root.setProperty('--top', `${document.getElementById('top').offsetHeight}px`);
+  root.setProperty('--bot', side ? '0px' : `${document.getElementById('pick').offsetHeight + 24}px`);
+  requestAnimationFrame(() => game?.scale.refresh());
+};
+const watch = new ResizeObserver(fit);
+['top', 'pick'].forEach((id) => watch.observe(document.getElementById(id)));
+addEventListener('resize', fit);
+
 // Nút bật/tắt hiệu ứng; trình duyệt chỉ cho phát âm thanh sau một thao tác của người chơi.
 let audio;
 addEventListener('pointerdown', () => { audio ??= new AudioContext(); audio.resume(); if (room()?.fx) room().fx.audio = audio; });

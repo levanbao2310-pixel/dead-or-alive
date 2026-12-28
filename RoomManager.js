@@ -1,19 +1,23 @@
 // Nguồn dữ liệu chính thức của phòng. Không phụ thuộc Socket.IO nên test được.
-import { randomBytes, randomInt, randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { scoreRound } from './public/src/ScoreSystem.js';
 import { chooseNumber } from './public/src/NPCController.js';
 const NPC_IDS = ['left', 'far', 'right'];
 const clean = (s) => String(s ?? '').replace(/[<>&"']/g, '').trim().slice(0, 12) || 'Ẩn danh';
 
+// Cho phép gõ đủ "LVB-1230" hoặc chỉ 4 số.
+const roomCode = (c) => { const s = String(c ?? '').trim().toUpperCase(); return /^\d{4}$/.test(s) ? `LVB-${s}` : s; };
+
 export default class RoomManager {
   constructor({ seconds = 35, pause = 12, grace = 60 } = {}) { Object.assign(this, { seconds, pause, grace, rooms: new Map() }); }
   create(name, send) {
-    const code = randomBytes(3).toString('hex').toUpperCase();
+    let code;
+    do code = `LVB-${String(randomInt(1000)).padStart(3, '0')}0`; while (this.rooms.has(code));
     this.rooms.set(code, { code, players: [], phase: 'lobby', npc: 0 });
     return this.join(code, name, send);
   }
   join(code, name, send) {
-    const room = this.rooms.get(String(code).toUpperCase());
+    const room = this.rooms.get(roomCode(code));
     const fail = (m) => { send('err', m); return null; };
     if (!room) return fail('Không tìm thấy phòng.');
     if (room.phase !== 'lobby') return fail('Trận đang diễn ra.');
@@ -24,7 +28,7 @@ export default class RoomManager {
     this.lobby(room); return { room, p };
   }
   resume(code, token, send) {
-    const room = this.rooms.get(code), p = room?.players.find((x) => x.token === token);
+    const room = this.rooms.get(roomCode(code)), p = room?.players.find((x) => x.token === token);
     if (!p) { send('err', 'Phiên đã hết hạn.'); return null; }
     clearTimeout(p.drop); p.connected = true; p.send = send;
     send('joined', { code, token, you: p.id });
@@ -51,7 +55,7 @@ export default class RoomManager {
   }
   next(room) {
     const alive = room.table.filter((x) => x.alive);
-    room.phase = 'choosing'; room.round++; room.choices = {}; room.end = Date.now() + this.seconds * 1000;
+    room.phase = 'choosing'; room.hurried = false; room.round++; room.choices = {}; room.end = Date.now() + this.seconds * 1000;
     // NPC chọn ngay lúc mở vòng, chỉ dựa trên lịch sử
     alive.filter((x) => x.npc).forEach((x) => { room.choices[x.id] = chooseNumber(x.npc, room.history, alive.map((a) => ({ id: a.npc ?? a.id }))); });
     room.players.forEach((p) => p.connected && p.send('round', this.snapshot(room, p)));
@@ -59,13 +63,20 @@ export default class RoomManager {
   }
   snapshot(room, p) {
     return { round: room.round, players: room.table, endsIn: Math.max(0, room.end - Date.now()),
-      mine: room.choices[p.id] ?? null, locked: Object.keys(room.choices), open: room.phase === 'choosing' };
+      mine: room.choices[p.id] ?? null, locked: Object.keys(room.choices), hurry: room.hurried, open: room.phase === 'choosing' };
   }
   submit({ room, p }, value) {
     const me = room.table?.find((x) => x.id === p.id);
     if (room.phase !== 'choosing' || !me?.alive || room.choices[p.id] !== undefined) return false;
     if (!Number.isInteger(value) || value < 0 || value > 70) return false;
-    room.choices[p.id] = value; this.cast(room, 'locked', Object.keys(room.choices)); return true;
+    room.choices[p.id] = value; this.cast(room, 'locked', Object.keys(room.choices)); this.hurry(room); return true;
+  }
+  hurry(room) { // mọi người còn sống đã chọn: chỉ còn 3 giây
+    if (room.phase !== 'choosing' || room.hurried || !room.table.every((x) => !x.alive || room.choices[x.id] !== undefined)) return;
+    const ms = Math.min(3000, room.end - Date.now());
+    room.hurried = true; room.end = Date.now() + ms;
+    clearTimeout(room.timer); room.timer = setTimeout(() => this.resolve(room), ms);
+    this.cast(room, 'hurry', ms);
   }
   resolve(room) {
     clearTimeout(room.timer);
@@ -98,6 +109,7 @@ export default class RoomManager {
     if (seat?.alive) {
       seat.alive = false; delete room.choices[p.id];
       if (room.table.filter((x) => x.alive).length < 2) { this.finishOrContinue(room); this.cast(room, 'err', 'Trận kết thúc vì đối thủ đã rời.'); this.lobby(room); }
+      else this.hurry(room);
     }
   }
 }

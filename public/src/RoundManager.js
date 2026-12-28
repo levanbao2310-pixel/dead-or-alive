@@ -16,6 +16,11 @@ export default class RoundManager {
   }
   timeLeft(now) { return Math.max(0, Math.ceil((this.end - now) / 1000)); }
   locked(now) { return this.npc.filter((n) => now >= n.at).map((n) => n.id); }
+  hurry(now) { // trả về true đúng một lần, khi mọi người còn sống đã chọn
+    const meDone = this.mine !== null || !this.state.players[0].alive;
+    if (this.phase !== 'choosing' || this.hurried === this.state.round || !meDone || this.locked(now).length < this.npc.length) return false;
+    this.hurried = this.state.round; this.end = Math.min(this.end, now + 3000); return true;
+  }
   resolve() {
     if (this.phase !== 'choosing') return null;
     this.phase = 'result';

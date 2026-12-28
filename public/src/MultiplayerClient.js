@@ -5,7 +5,7 @@ export function openMenu(ui, table, runSolo) {
   if (q.has('players')) return runSolo(ui, table);
   menu.hidden = false;
   menu.innerHTML = `<h2>Dead or Alive</h2><input id="nick" maxlength="12" placeholder="Biệt danh">
-    <input id="code" maxlength="6" placeholder="Mã phòng" value="${(q.get('room') || '').replace(/[^0-9a-f]/gi, '')}">
+    <input id="code" maxlength="8" placeholder="Mã phòng: LVB-1230" value="${(q.get('room') || '').replace(/[^a-z0-9-]/gi, '')}">
     <button id="create">Tạo phòng</button><button id="join">Vào phòng</button><button id="solo">Chơi với NPC</button><p id="err"></p>`;
   $('solo').onclick = () => { window.io && socket?.disconnect(); menu.hidden = true; runSolo(ui, table); };
   const socket = window.io?.();
@@ -51,17 +51,18 @@ export function openMenu(ui, table, runSolo) {
     ui.selection.submit = (v) => { socket.emit('submit', v); return true; };
     if (r.mine !== null) ui.selection.lock(`Đã xác nhận số ${r.mine}.`);
     else if (!r.open || !alive.some((p) => p.id === 'me')) ui.selection.lock('Đang chờ.');
-    end = Date.now() + r.endsIn; clearInterval(loop);
+    end = Date.now() + r.endsIn; clearInterval(loop); if (r.hurry) ui.hurry();
     const tick = () => { const left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); ui.timer(left); if (left) screens(); else ui.selection.lock('Đã hết giờ.'); };
     loop = setInterval(tick, 200); tick();
   });
   socket.on('locked', (ids) => { locked = ids; });
+  socket.on('hurry', (ms) => { end = Date.now() + ms; ui.hurry(); ui.timer(Math.ceil(ms / 1000)); });
   socket.on('result', async (d) => {
     clearInterval(loop); ui.timer(0);
     const before = list(d.before), choices = keys(d.choices);
     const result = { ...d.result, players: list(d.result.players), distance: keys(d.result.distance), winners: d.result.winners.map(local), eliminated: d.result.eliminated.map(local) };
     table.screens(choices); table.react(result);
-    await new Promise((ok) => setTimeout(ok, 2000));
+    await new Promise((ok) => setTimeout(ok, ui.hurried ? 800 : 2000));
     if (result.eliminated.length) await table.eliminate(result.eliminated);
     const out = !result.players[0].alive;
     ui.scores(result.players); ui.addHistory(d.round, before, choices, result);
