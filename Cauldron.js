@@ -3,7 +3,7 @@ export default class Cauldron {
   constructor(scene, x, y) {
     this.g = scene.add.graphics({ x, y }).setDepth(7);
     this.seed = x / 37; this.lit = true; this.tilt = 0; this.x = x; this.y = y;
-    scene.add.graphics({ x, y }).setDepth(6).lineStyle(1, 0x6d7278).lineBetween(-20, 4, -8, -y).lineBetween(20, 4, 8, -y);
+    scene.add.graphics({ x, y }).setDepth(6).lineStyle(1, 0x6d7278).lineBetween(-20, 4, -8, -y - 600).lineBetween(20, 4, 8, -y - 600);
   }
   update(t) {
     const g = this.g, s = t / 1000 + this.seed;

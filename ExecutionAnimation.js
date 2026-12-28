@@ -30,7 +30,7 @@ export default class ExecutionAnimation {
       this.stage = stage; this.scene.cameraCtl.shake(stage > 2 ? 600 : 300);
       this.sound(stage);
     }
-    g.fillStyle(0xd01818, 0.1 + 0.08 * Math.sin(e / 110)).fillRect(0, 0, 480, 270);
+    g.fillStyle(0xd01818, 0.1 + 0.08 * Math.sin(e / 110)).fillRect(-720, -600, 1920, 1480);
     for (const id of this.ids) {
       const c = this.scene.cauldronOf[id], me = id === 'me';
       this.scene.gm.lookAt = me ? 0 : Math.sign(c.x - 240);
